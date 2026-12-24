@@ -162,5 +162,5 @@ vector<Card*> select_random_cards(vector <Card*>& flux_deck){
 	}
 	
 	cout << flux_deck.size()<< "Size after giving cards"<<endl;
-	return flux_deck;
+	return deck;
 }
