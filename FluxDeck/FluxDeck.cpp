@@ -22,8 +22,9 @@ char get_value();
 void create_deck(vector <Card*>& flux_deck);
 void shuffle_cards(vector <Card*>& flux_deck);
 void test_shuffle(vector <Card*>& flux_deck); //this function is only for demo purposes
-void play_game(vector <Card*>& flux_deck);
+void play_game(vector <Card*>& flux_deck,int &round_number);
 int get_card_value(char card_value);
+int increase_round();
 
 
 
@@ -43,17 +44,21 @@ int main()
 	cout << "Before Shuffle" << endl;
 	//test with the first few
 	test_shuffle(flux_deck);
-
+	int round_number = 1;
 	shuffle_cards(flux_deck);
 	cout << "After Shuffle" << endl;
 	test_shuffle(flux_deck);
-	play_game(flux_deck);
+	play_game(flux_deck,round_number);
 }
 
-void play_game(vector <Card*>& flux_deck) {
+void play_game(vector <Card*>& flux_deck, int &round_number) {
 	Card* computer_card = flux_deck[0];
 	Card* human_card = flux_deck[1];
-
+	
+	// For loop for round counter
+	for (round_number; round_number <=10; round_number++){
+		cout << round_number << endl;
+	}
 	int computer_value = get_card_value(computer_card->value);
 	int human_value = get_card_value(human_card->value);
 	if (computer_value > human_value) {
