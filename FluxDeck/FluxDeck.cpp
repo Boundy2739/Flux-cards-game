@@ -6,6 +6,7 @@
 #include <ctime>   // Needed for time()
 #include <vector> //need for vectors
 #include <algorithm> //needed for the random shuffle
+#include <map>
 
 
 using namespace std;
@@ -191,8 +192,43 @@ if (computer_value > human_value) {
 
 void suit_comparison(){
 	string suits[5] = {"Jupiter","Saturn","Mercury","Venus","Mars"};
-	int last_suit = sizeof(suits) / sizeof(suits[0]) - 1 ;
-	cout<< suits[0]<<endl;
-	cout<< suits[last_suit]<<endl;
+	int numSuits = sizeof(suits) / sizeof(suits[0]);
+	int idx;
+	string card1 = "Jupiter";
+	string card2 = "Saturn";
+	for (idx = 0 ; idx < numSuits; idx++) {
+        if (suits[idx] == card1) {
+            break;
+        }
+    }
+	int last_suit = numSuits;
+	int front_suit1 = (idx+1) % numSuits;
+	int front_suit2 = (idx+2) % numSuits;
+	int back_suit1 = (idx-1 + numSuits) % numSuits;
+	int back_suit2 = (idx-2 + numSuits) % numSuits;
+
+	cout<< suits[back_suit2]<<endl;
+	cout<< suits[back_suit1]<<endl;
+	cout<< suits[idx]<<endl;
+	cout<< suits[front_suit1]<<endl;
+	cout<< suits[front_suit2]<<endl;
 	
+	if(card2 == suits[front_suit1]){
+		cout<<"Narrow loss"<<endl;
+	}
+	else if(card2 == suits[front_suit2]){
+		cout<<"Decisive loss"<<endl;
+	}
+	else if(card2 == suits[back_suit1]){
+		cout<<"Narrow win"<<endl;
+	}
+	else if(card2 == suits[back_suit2]){
+		cout<<"Decisive win"<<endl;
+	}
+	else{
+		cout<<"Draw same suit"<<endl;
+	}
+	;
+
+
 }
