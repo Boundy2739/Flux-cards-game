@@ -28,7 +28,7 @@ void play_game(vector <Card*>& flux_deck,int &round_number);
 int get_card_value(char card_value);
 int increase_round();
 vector<Card*> select_random_cards(vector <Card*>& flux_deck);
-void value_comparison(char human_value, char computer_value,int round_number);
+int value_comparison(char human_value, char computer_value);
 void suit_comparison(int round_number);
 void charge_comparison(int round_number);
 
@@ -60,6 +60,8 @@ int main()
 }
 
 void play_game(vector <Card*>& flux_deck, int &round_number) {
+	int player_score = 0;
+	int computer_score = 0;
 	vector<Card*> computer_cards = select_random_cards(flux_deck);
 	vector<Card*> human_cards = select_random_cards(flux_deck);
 
@@ -87,7 +89,23 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 		cout<<human_cards[0]->value<<" "<< human_cards[0]->suit<< " "<< human_cards[0]->charge<<endl ;
 		
 	}
-	value_comparison(human_cards[0]->value,computer_cards[0]->value,round_number);
+	switch(value_comparison(human_cards[0]->value,computer_cards[0]->value)){
+		case 0:
+			cout<<"Human scores!"<<endl;
+			player_score++;
+			break;
+		case 1:
+			cout<<"Computer scores!"<<endl;
+			computer_score++;
+			break;
+		case 2:
+			break;
+	}
+	cout<<endl;
+	cout<<"Scores: "<<endl;
+	cout<<"Human: "<<player_score<<endl;
+	cout<<"Computer: "<<computer_score<<endl;
+
 	
 }
 
@@ -180,17 +198,29 @@ vector<Card*> select_random_cards(vector <Card*>& flux_deck){
 	return deck;
 }
 
-void value_comparison(char human_value, char computer_value,int round_number){
-if (computer_value > human_value) {
-		cout << "Computer wins!";
+int value_comparison(char human_value, char computer_value){
+	if(human_value == computer_value) {
+		cout << "A draw! The suit will be compared!"<<endl;
+		return 2;
 	}
-	else if (human_value > computer_value) {
-		cout << "Human wins!";
+	else if (computer_value >= 'E') {
+		cout << "Human wins"<<endl;
+		return 0;
 	}
-	else {
-		cout << "A draw! The suit will be compared!";
+	else if (&human_value > "E") {
+		cout << "Computer wins!"<<endl;
+		return 1;
 	}
-	suit_comparison(round_number);
+	else if (&computer_value > "A") {
+		cout << "Human wins!"<<endl;
+		return 0;
+	}
+	else if (&human_value > "A") {
+		cout << "Computer wins!"<<endl;
+		return 1;
+	}
+	
+	
 }
 
 void suit_comparison(int round_number){
