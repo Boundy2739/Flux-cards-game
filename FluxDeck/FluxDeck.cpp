@@ -29,8 +29,9 @@ int get_card_value(char card_value);
 int increase_round();
 vector<Card*> select_random_cards(vector <Card*>& flux_deck);
 int value_comparison(char human_value, char computer_value);
-void suit_comparison(string human_suit, string computer_suit,int& player_score,int& computer_score);
-void charge_comparison(int round_number);
+int suit_comparison(string human_suit, string computer_suit);
+int charge_comparison(int round_number, bool human_charge, bool computer_charge);
+void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, int& computer_score,int round_number);
 
 
 
@@ -84,24 +85,13 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 			human_cards[0]->value--;
 			computer_cards[0]->value--;
 		}
+		compare_cards(human_cards[0],computer_cards[0],player_score,computer_score,round_number);
 		cout<<"After round :"<< endl;
 		cout<<computer_cards[0]->value<<" "<< computer_cards[0]->suit<< " "<< computer_cards[0]->charge<<endl;
 		cout<<human_cards[0]->value<<" "<< human_cards[0]->suit<< " "<< human_cards[0]->charge<<endl ;
 		
 	}
-	switch(value_comparison(human_cards[0]->value,computer_cards[0]->value)){
-		case 0:
-			cout<<"Human scores!"<<endl;
-			player_score++;
-			break;
-		case 1:
-			cout<<"Computer scores!"<<endl;
-			computer_score++;
-			break;
-		case 2:
-			suit_comparison(human_cards[0]->suit,computer_cards[0]->suit,player_score,computer_score);
-			break;
-	}
+	
 	cout<<endl;
 	cout<<"Scores: "<<endl;
 	cout<<"Human: "<<player_score<<endl;
@@ -199,6 +189,53 @@ vector<Card*> select_random_cards(vector <Card*>& flux_deck){
 	return deck;
 }
 
+
+void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, int& computer_score,int round_number){
+	switch(value_comparison(human_cards->value,computer_cards->value)){
+		case 0:
+			cout<<"Human scores!"<<endl;
+			player_score++;
+			break;
+		case 1:
+			cout<<"Computer scores!"<<endl;
+			computer_score++;
+			break;
+		case 2:
+			switch(suit_comparison(human_cards->suit,computer_cards->suit)){
+				case 0:
+					cout<<"Human scores!"<<endl;
+					player_score++;
+				break;
+				case 1:
+					cout<<"Computer scores!"<<endl;
+					computer_score++;
+				break;
+				case 2:
+					switch(charge_comparison(round_number,human_cards->charge,computer_cards->charge)){
+						case 0:
+							cout<<"Human scores!"<<endl;
+							player_score++;
+						break;
+						case 1:
+							cout<<"Computer scores!"<<endl;
+							computer_score++;
+						break;
+						case 2: 
+							cout<<"Both players score!"<<endl;
+							player_score++;
+							computer_score++;
+						break;
+
+
+					};
+				break;
+			}
+			
+			break;
+	}
+
+}
+
 int value_comparison(char human_value, char computer_value){
 	if(human_value == computer_value) {
 		cout << "A draw! The suit will be compared!"<<endl;
@@ -224,7 +261,7 @@ int value_comparison(char human_value, char computer_value){
 	
 }
 
-void suit_comparison(string human_suit, string computer_suit,int& player_score,int& computer_score){
+int suit_comparison(string human_suit, string computer_suit){
 	string suits[5] = {"Jupiter","Saturn","Mercury","Venus","Mars"};
 	int numSuits = sizeof(suits) / sizeof(suits[0]);
 	int idx;
@@ -240,35 +277,57 @@ void suit_comparison(string human_suit, string computer_suit,int& player_score,i
 
 	if(computer_suit == suits[front_suit1]){
 		cout<<"Narrow loss"<<endl;
-		computer_score++;
+		return 1;
+		
 	}
 	else if(computer_suit == suits[front_suit2]){
 		cout<<"Decisive loss"<<endl;
-		computer_score++;
+		return 1;
+		
 	}
 	else if(computer_suit == suits[back_suit1]){
 		cout<<"Narrow win"<<endl;
-		player_score++;
+		return 0;
+		
 	}
 	else if(computer_suit == suits[back_suit2]){
 		cout<<"Decisive win"<<endl;
-		player_score++;
+		return 0;
 	}
 	else{
 		cout<<"Draw same suit"<<endl;
+		return 2;
 		
 	}
 
 };
 
-void charge_comparison(int round_number){
+int charge_comparison(int round_number, bool human_charge, bool computer_charge){
 	cout<<round_number<<endl;
 	bool charge1 = true;
 	bool charge2 = false;
-if (round_number% 2 == 0) {
-		cout<<"Positive charge wins"<<endl;
+	if(human_charge == computer_charge){
+			cout<<"Both players have the same charge draw"<<endl;
+			return 2;
+		}
+	else if (round_number% 2 == 0) {
+		if(human_charge == true){
+			cout<<"Human has positive charge "<<endl;
+			return 0;
+		}
+		else if(computer_charge == true){
+			cout<<"Computer has positive charge "<<endl;
+			return 1;
+		}
 	}
 	else{
-		cout<<"Negative charge wins"<<endl;
+		if(human_charge == false){
+			cout<<"Human has negative charge "<<endl;
+			return 0;
+		}
+		else if(computer_charge == false){
+			cout<<"Computer has negative charge "<<endl;
+			return 1;
+		}
 	}
 }
