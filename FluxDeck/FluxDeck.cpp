@@ -29,7 +29,7 @@ int get_card_value(char card_value);
 int increase_round();
 vector<Card*> select_random_cards(vector <Card*>& flux_deck);
 int value_comparison(char human_value, char computer_value);
-void suit_comparison(int round_number);
+void suit_comparison(string human_suit, string computer_suit,int& player_score,int& computer_score);
 void charge_comparison(int round_number);
 
 
@@ -99,6 +99,7 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 			computer_score++;
 			break;
 		case 2:
+			suit_comparison(human_cards[0]->suit,computer_cards[0]->suit,player_score,computer_score);
 			break;
 	}
 	cout<<endl;
@@ -223,47 +224,40 @@ int value_comparison(char human_value, char computer_value){
 	
 }
 
-void suit_comparison(int round_number){
+void suit_comparison(string human_suit, string computer_suit,int& player_score,int& computer_score){
 	string suits[5] = {"Jupiter","Saturn","Mercury","Venus","Mars"};
 	int numSuits = sizeof(suits) / sizeof(suits[0]);
 	int idx;
-	string card1 = "Jupiter";
-	string card2 = "Saturn";
 	for (idx = 0 ; idx < numSuits; idx++) {
-        if (suits[idx] == card1) {
+        if (suits[idx] == human_suit) {
             break;
         }
     }
-	int last_suit = numSuits;
 	int front_suit1 = (idx+1) % numSuits;
 	int front_suit2 = (idx+2) % numSuits;
 	int back_suit1 = (idx-1 + numSuits) % numSuits;
 	int back_suit2 = (idx-2 + numSuits) % numSuits;
 
-	cout<< suits[back_suit2]<<endl;
-	cout<< suits[back_suit1]<<endl;
-	cout<< suits[idx]<<endl;
-	cout<< suits[front_suit1]<<endl;
-	cout<< suits[front_suit2]<<endl;
-	
-	if(card2 == suits[front_suit1]){
+	if(computer_suit == suits[front_suit1]){
 		cout<<"Narrow loss"<<endl;
+		computer_score++;
 	}
-	else if(card2 == suits[front_suit2]){
+	else if(computer_suit == suits[front_suit2]){
 		cout<<"Decisive loss"<<endl;
+		computer_score++;
 	}
-	else if(card2 == suits[back_suit1]){
+	else if(computer_suit == suits[back_suit1]){
 		cout<<"Narrow win"<<endl;
+		player_score++;
 	}
-	else if(card2 == suits[back_suit2]){
+	else if(computer_suit == suits[back_suit2]){
 		cout<<"Decisive win"<<endl;
+		player_score++;
 	}
 	else{
 		cout<<"Draw same suit"<<endl;
 		
 	}
-	charge_comparison(round_number);
-
 
 };
 
