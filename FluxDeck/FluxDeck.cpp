@@ -17,6 +17,7 @@ struct Card {
 	bool charge;
 };
 
+
 bool get_charge(int counter);
 string get_suit();
 char get_value();
@@ -27,8 +28,9 @@ void play_game(vector <Card*>& flux_deck,int &round_number);
 int get_card_value(char card_value);
 int increase_round();
 vector<Card*> select_random_cards(vector <Card*>& flux_deck);
-void value_comparison(char human_value, char computer_value);
-void suit_comparison();
+void value_comparison(char human_value, char computer_value,int round_number);
+void suit_comparison(int round_number);
+void charge_comparison(int round_number);
 
 
 
@@ -54,6 +56,7 @@ int main()
 	test_shuffle(flux_deck);*/
 	int round_number = 1;
 	play_game(flux_deck,round_number);
+	
 }
 
 void play_game(vector <Card*>& flux_deck, int &round_number) {
@@ -70,7 +73,7 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
 	}
 	// For loop for round counter
-	for (round_number; round_number <=1; round_number++){
+	for (round_number; round_number <=2; round_number++){
 		if (round_number% 2 == 0) {
 		human_cards[0]->value++;
 		computer_cards[0]->value++;
@@ -84,7 +87,7 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 		cout<<human_cards[0]->value<<" "<< human_cards[0]->suit<< " "<< human_cards[0]->charge<<endl ;
 		
 	}
-	value_comparison(human_cards[0]->value,computer_cards[0]->value);
+	value_comparison(human_cards[0]->value,computer_cards[0]->value,round_number);
 	
 }
 
@@ -177,7 +180,7 @@ vector<Card*> select_random_cards(vector <Card*>& flux_deck){
 	return deck;
 }
 
-void value_comparison(char human_value, char computer_value){
+void value_comparison(char human_value, char computer_value,int round_number){
 if (computer_value > human_value) {
 		cout << "Computer wins!";
 	}
@@ -187,10 +190,10 @@ if (computer_value > human_value) {
 	else {
 		cout << "A draw! The suit will be compared!";
 	}
-	suit_comparison();
+	suit_comparison(round_number);
 }
 
-void suit_comparison(){
+void suit_comparison(int round_number){
 	string suits[5] = {"Jupiter","Saturn","Mercury","Venus","Mars"};
 	int numSuits = sizeof(suits) / sizeof(suits[0]);
 	int idx;
@@ -227,8 +230,21 @@ void suit_comparison(){
 	}
 	else{
 		cout<<"Draw same suit"<<endl;
+		
 	}
-	;
+	charge_comparison(round_number);
 
 
+};
+
+void charge_comparison(int round_number){
+	cout<<round_number<<endl;
+	bool charge1 = true;
+	bool charge2 = false;
+if (round_number% 2 == 0) {
+		cout<<"Positive charge wins"<<endl;
+	}
+	else{
+		cout<<"Negative charge wins"<<endl;
+	}
 }
