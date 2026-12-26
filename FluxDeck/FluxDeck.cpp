@@ -29,7 +29,7 @@ int get_card_value(char card_value);
 int increase_round();
 vector<Card*> select_random_cards(vector <Card*>& flux_deck);
 int value_comparison(Card* human_cards, Card* computer_cards);
-int suit_comparison(Card* human_cards, Card* computer_cards);
+int suit_comparison(Card* human_cards, Card* computer_cards, int round_number);
 int charge_comparison(int round_number, Card* human_cards, Card* computer_cards);
 void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, int& computer_score,int round_number);
 void adjust_card_value(int round_number, char& card_value);
@@ -196,7 +196,7 @@ void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, i
 			computer_score++;
 			break;
 		case 2:
-			switch(suit_comparison(human_cards,computer_cards)){
+			switch(suit_comparison(human_cards,computer_cards,round_number)){
 				case 0:
 					cout<<"Human scores!"<<endl;
 					player_score++;
@@ -232,8 +232,15 @@ void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, i
 }
 
 int value_comparison(Card* human_cards, Card* computer_cards){
+	vector <char> max_min_values = {'A','E'};
 	if(human_cards->value == computer_cards->value) {
 		cout<<"Draw: both cards have the same value"<<endl;
+		cout<<"The suits will be compared"<<endl;
+		return 2;
+	}
+	else if(find(max_min_values.begin(), max_min_values.end(), human_cards->value) != max_min_values.end() &&
+    find(max_min_values.begin(), max_min_values.end(), computer_cards->value) != max_min_values.end()){
+		cout<<"Draw: both cards have either a value of A or E"<<endl;
 		cout<<"The suits will be compared"<<endl;
 		return 2;
 	}
@@ -262,7 +269,7 @@ int value_comparison(Card* human_cards, Card* computer_cards){
 	
 }
 
-int suit_comparison(Card* human_cards, Card* computer_cards){
+int suit_comparison(Card* human_cards, Card* computer_cards,int round_number){
 	string suits[5] = {"Jupiter","Saturn","Mercury","Venus","Mars"};
 	int numSuits = sizeof(suits) / sizeof(suits[0]);
 	int idx;
@@ -278,27 +285,27 @@ int suit_comparison(Card* human_cards, Card* computer_cards){
 
 	if(computer_cards->suit == suits[front_suit1]){
 		cout<<"Narrow loss"<<endl;
-		computer_cards->value++;
+		adjust_card_value(round_number, computer_cards->value);
 		return 1;
 		
 	}
 	else if(computer_cards->suit == suits[front_suit2]){
 		cout<<"Decisive loss"<<endl;
-		computer_cards->value++;
-		computer_cards->value++;
+		adjust_card_value(round_number, computer_cards->value);
+		adjust_card_value(round_number, computer_cards->value);
 		return 1;
 		
 	}
 	else if(computer_cards->suit == suits[back_suit1]){
 		cout<<"Narrow win"<<endl;
-		human_cards->value++;
+		adjust_card_value(round_number, human_cards->value);
 		return 0;
 		
 	}
 	else if(computer_cards->suit == suits[back_suit2]){
 		cout<<"Decisive win"<<endl;
-		human_cards->value++;
-		human_cards->value++;
+		adjust_card_value(round_number, human_cards->value);
+		adjust_card_value(round_number, human_cards->value);
 		return 0;
 	}
 	else{
