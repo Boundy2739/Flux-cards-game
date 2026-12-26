@@ -32,7 +32,7 @@ int value_comparison(Card* human_cards, Card* computer_cards);
 int suit_comparison(Card* human_cards, Card* computer_cards);
 int charge_comparison(int round_number, Card* human_cards, Card* computer_cards);
 void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, int& computer_score,int round_number);
-
+void adjust_card_value(int round_number, char& card_value);
 
 
 int main()
@@ -78,14 +78,8 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 	cout<<endl;
 	// For loop for round counter
 	for (round_number; round_number <=1; round_number++){
-		if (round_number% 2 == 0) {
-		human_cards[0]->value++;
-		computer_cards[0]->value++;
-		}
-		else{
-			human_cards[0]->value--;
-			computer_cards[0]->value--;
-		}
+		adjust_card_value(round_number,human_cards[0]->value);
+		adjust_card_value(round_number,computer_cards[0]->value);
 		compare_cards(human_cards[0],computer_cards[0],player_score,computer_score,round_number);
 		cout<<"After round :"<< endl;
 		cout<<computer_cards[0]->value<<" "<< computer_cards[0]->suit<< " "<< computer_cards[0]->charge<<endl;
@@ -284,21 +278,27 @@ int suit_comparison(Card* human_cards, Card* computer_cards){
 
 	if(computer_cards->suit == suits[front_suit1]){
 		cout<<"Narrow loss"<<endl;
+		computer_cards->value++;
 		return 1;
 		
 	}
 	else if(computer_cards->suit == suits[front_suit2]){
 		cout<<"Decisive loss"<<endl;
+		computer_cards->value++;
+		computer_cards->value++;
 		return 1;
 		
 	}
 	else if(computer_cards->suit == suits[back_suit1]){
 		cout<<"Narrow win"<<endl;
+		human_cards->value++;
 		return 0;
 		
 	}
 	else if(computer_cards->suit == suits[back_suit2]){
 		cout<<"Decisive win"<<endl;
+		human_cards->value++;
+		human_cards->value++;
 		return 0;
 	}
 	else{
@@ -334,5 +334,13 @@ int charge_comparison(int round_number, Card* human_cards, Card* computer_cards)
 			cout<<"Computer has negative charge "<<endl;
 			return 1;
 		}
+	}
+}
+void adjust_card_value(int round_number, char& card_value){
+	if (round_number% 2 == 0) {
+		card_value++;
+		}
+	else{
+		card_value--;
 	}
 }
