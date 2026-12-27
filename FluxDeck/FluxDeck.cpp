@@ -127,12 +127,13 @@ void create_deck(vector <Card*>& flux_deck) {
 	bool charge;
 	string suit;
 	char value;
-
+	
 	for (int i = 0; i <= 50; i++) {
 
 		value = get_value();
 		suit = get_suit();
 		charge = get_charge(i);
+		bool unique_card = false;
 
 		//put a new card on the heap and assign it to a pointer
 		
@@ -144,10 +145,19 @@ void create_deck(vector <Card*>& flux_deck) {
 		for(Card* old_card : flux_deck){
 			
 			if(!is_card_duplicate(new_card,old_card)){
-				flux_deck.push_back(new_card);
+				unique_card = true;
+				
+				
+			}
+			else{
+				cout<<"Duplicate"<<endl;
+				unique_card = false;
 				break;
 			}
 			
+		}
+		if(unique_card){
+			flux_deck.push_back(new_card);
 		}
 
 		
