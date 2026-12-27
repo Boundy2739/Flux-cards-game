@@ -231,15 +231,13 @@ void compare_cards(Card human_cards, Card* computer_cards, int& player_score, in
 }
 
 int value_comparison(Card human_cards, Card* computer_cards){
-	vector <char> max_min_values = {'A','E'};
-	if(human_cards.value == computer_cards->value) {
-		cout<<"Draw: both cards have the same value"<<endl;
+	if(human_cards.value <= 'A' && computer_cards->value <= 'A') {
+		cout<<"Draw: both cards have the value A"<<endl;
 		cout<<"The suits will be compared"<<endl;
 		return 2;
 	}
-	else if(find(max_min_values.begin(), max_min_values.end(), human_cards.value) != max_min_values.end() &&
-    find(max_min_values.begin(), max_min_values.end(), computer_cards->value) != max_min_values.end()){
-		cout<<"Draw: both cards have either a value of A or E"<<endl;
+	else if(human_cards.value >= 'E' && computer_cards->value >= 'E') {
+		cout<<"Draw: both cards have the value E"<<endl;
 		cout<<"The suits will be compared"<<endl;
 		return 2;
 	}
@@ -251,11 +249,11 @@ int value_comparison(Card human_cards, Card* computer_cards){
 		cout << "Computer wins!"<<endl;
 		return 1;
 	}
-	else if (computer_cards->value >= 'A') {
+	else if (computer_cards->value <= 'A') {
 		cout << "Human wins!"<<endl;
 		return 0;
 	}
-	else if (human_cards.value  >= 'A') {
+	else if (human_cards.value  <= 'A') {
 		cout << "Computer wins!"<<endl;
 		return 1;
 	}
