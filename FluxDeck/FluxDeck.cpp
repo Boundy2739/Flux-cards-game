@@ -37,6 +37,7 @@ void select_cards(Card& player_selected_card,vector <Card*> human_cards);
 void computer_select_cards(int round_number,Card& computer_selected_card,vector <Card*> computer_cards);
 bool check_cards_to_play(Card* card);
 bool isEvenRound(int round_number);
+bool is_card_duplicate(Card* new_card, Card* old_card);
 
 
 int main()
@@ -127,18 +128,34 @@ void create_deck(vector <Card*>& flux_deck) {
 	string suit;
 	char value;
 
-	for (int i = 0; i < 50; i++) {
+	for (int i = 0; i <= 50; i++) {
 
 		value = get_value();
 		suit = get_suit();
 		charge = get_charge(i);
 
 		//put a new card on the heap and assign it to a pointer
-		Card* theCard = new Card{ value, suit, charge };
-		flux_deck.push_back(theCard);
+		
+		Card* new_card = new Card{ value, suit, charge };
+		if(flux_deck.size() < 1){
+			flux_deck.push_back(new_card);
+		}
+		cout<<flux_deck.size()<<endl;
+		for(Card* old_card : flux_deck){
+			
+			if(!is_card_duplicate(new_card,old_card)){
+				flux_deck.push_back(new_card);
+				break;
+			}
+			
+		}
+
+		
 	}
 }
-
+bool is_card_duplicate(Card* new_card, Card* old_card){
+	return new_card->value == old_card->value && new_card->suit == old_card->suit && new_card->charge == old_card->charge;
+}
 void test_shuffle(vector <Card*>& flux_deck) {
 	//notice the two different ways of writing the values of the cards
 	for (int i = 0; i < 5; i++) {
@@ -395,6 +412,10 @@ void computer_select_cards(int round_number, Card& computer_selected_card, vecto
 	for(Card* card : possible_choices){
 		cout<<card->value<<" "<<card->suit<<" "<<card->charge<<endl;
 	}
+	int randNum = rand() % possible_choices.size();
+	computer_selected_card = *possible_choices[randNum];
+	cout<<"Computer chosen card: "<<endl;
+	cout<<computer_selected_card.value<<" "<<computer_selected_card.suit<<" "<<computer_selected_card.charge<<endl;
 
 }
 
