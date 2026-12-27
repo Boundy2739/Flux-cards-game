@@ -34,6 +34,9 @@ int charge_comparison(int round_number, Card human_cards, Card* computer_cards);
 void compare_cards(Card human_cards, Card* computer_cards, int& player_score, int& computer_score,int round_number);
 void adjust_card_value(int round_number, char& card_value);
 void select_cards(Card& player_selected_card,vector <Card*> human_cards);
+void computer_select_cards(int round_number,Card& computer_selected_card,vector <Card*> computer_cards);
+bool check_cards_to_play(Card* card);
+bool isEvenRound(int round_number);
 
 
 int main()
@@ -69,6 +72,9 @@ void play_game(vector <Card*>& flux_deck, int &round_number) {
 
 	Card player_selected_card;
 	select_cards(player_selected_card,human_cards);
+
+	Card computer_selected_card;
+	computer_select_cards(round_number,computer_selected_card,computer_cards);
 
 	cout<<"Computer's cards: "<<endl;
 	for(Card* card : computer_cards){
@@ -362,3 +368,33 @@ void select_cards(Card& player_selected_card,vector <Card*> human_cards){
 	cout<<"Continue: "<<endl;
 
 }
+bool isEvenRound(int round_number){
+	return round_number% 2 == 0;
+}
+
+void computer_select_cards(int round_number, Card& computer_selected_card, vector<Card*> computer_cards) {
+	vector<Card*> possible_choices;
+    cout<<"Possible computer choices: "<<endl;
+	if(isEvenRound(round_number)){
+		for(int i = 0; i < computer_cards.size();i++){
+		if (computer_cards[i]->value < 'E'){
+			possible_choices.push_back(computer_cards[i]);
+		};
+
+		}
+	}
+	else{
+		for(int i = 0; i < computer_cards.size();i++){
+		if (computer_cards[i]->value > 'A'){
+			possible_choices.push_back(computer_cards[i]);
+		};
+
+		}
+	}
+	
+	for(Card* card : possible_choices){
+		cout<<card->value<<" "<<card->suit<<" "<<card->charge<<endl;
+	}
+
+}
+
