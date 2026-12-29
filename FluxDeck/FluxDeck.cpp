@@ -43,7 +43,7 @@ void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card
 void triple_endl();
 void sleep(int value);
 bool safe_cards(int round_number, vector<Card*>& computer_cards);
-void add_new_card(vector <Card*>& player_hand,vector<Card*> &flux_deck);
+void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck);
 
 
 int main()
@@ -122,8 +122,8 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		for (Card* card : human_cards) {
 			cout << card->value << " " << card->suit << " " << card->charge << endl;
 		}
-		add_new_card(human_cards,flux_deck);
-		add_new_card(computer_cards,flux_deck);
+		add_new_card(human_cards, flux_deck);
+		add_new_card(computer_cards, flux_deck);
 
 
 	}
@@ -177,7 +177,7 @@ void create_deck(vector <Card*>& flux_deck) {
 
 			if (is_card_unique(new_card, old_card)) {
 				unique_card = true;
-				
+
 
 
 			}
@@ -193,14 +193,13 @@ void create_deck(vector <Card*>& flux_deck) {
 			flux_deck.push_back(new_card);
 		}
 
-		
+
 
 
 	}
-	for(int i = 0; i < flux_deck.size();i++){
-		cout<<flux_deck[i]<<" "<< flux_deck[i]->value<<" "<<flux_deck[i]->suit<<" "<<flux_deck[i]->charge<<endl;
-	}
-	cout << "Done" << endl;
+	/*for (int i = 0; i < flux_deck.size(); i++) {
+		cout << flux_deck[i] << " " << flux_deck[i]->value << " " << flux_deck[i]->suit << " " << flux_deck[i]->charge << endl;
+	}*/
 }
 bool is_card_unique(Card* new_card, Card* old_card) {
 	return new_card->value != old_card->value || new_card->suit != old_card->suit || new_card->charge != old_card->charge;
@@ -433,9 +432,9 @@ void select_cards(Card*& player_selected_card, vector <Card*>& human_cards) {
 	int player_choice;
 	cout << "Select a card: ";
 	cin >> player_choice;
-	cout << player_selected_card << endl;
 	cout << human_cards[player_choice - 1] << endl;
 	player_selected_card = human_cards[player_choice - 1];
+	cout << player_selected_card << endl;
 	cout << "You have selected the card: " << player_selected_card->value << " " << player_selected_card->suit << " " << player_selected_card->charge << endl;
 	sleep(2);
 
@@ -510,8 +509,8 @@ void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card
 			vector<Card*>::iterator it = player_hand.begin();
 			cout << "The card: " << played_card->value << " " << played_card->suit << " " << played_card->charge << " , has been played" << endl;
 			advance(it, i);
-			player_hand.erase(it);
 			used_cards.push_back(player_hand[i]);
+			player_hand.erase(it);
 			played_card = nullptr;
 			cout << "The card has been removed from the player's hand" << endl;
 			break;
@@ -521,10 +520,10 @@ void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card
 
 
 }
-void add_new_card(vector <Card*>& player_hand,vector<Card*> &flux_deck){
-	if(flux_deck.size() > 0){
-		player_hand.push_back(flux_deck[flux_deck.size()-1]);
-		flux_deck.erase(flux_deck.end()-1);
+void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck) {
+	if (flux_deck.size() > 0) {
+		player_hand.push_back(flux_deck[flux_deck.size() - 1]);
+		flux_deck.erase(flux_deck.end() - 1);
 	}
 }
 void triple_endl() {
