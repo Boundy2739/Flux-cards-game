@@ -7,7 +7,7 @@
 #include <vector> //need for vectors
 #include <algorithm> //needed for the random shuffle
 #include <map>
-#include <type_traits>
+#include <windows.h>
 
 
 using namespace std;
@@ -40,6 +40,8 @@ bool check_cards_to_play(Card* card);
 bool isEvenRound(int round_number);
 bool is_card_duplicate(Card* new_card, Card* old_card);
 void discard_cards(vector <Card*>& used_cards,vector <Card*> &player_hand, Card* &played_card);
+void triple_endl();
+void sleep(int value);
 
 
 int main()
@@ -82,26 +84,24 @@ void play_game(vector <Card*>& flux_deck, int &round_number,vector <Card*>& used
 	Card* computer_selected_card;
 	computer_select_cards(round_number,computer_selected_card,computer_cards);
 
-	cout<<"Computer's cards: "<<endl;
+	/*cout<<"Computer's cards: "<<endl;
 	for(Card* card : computer_cards){
 		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
 	}
-	cout<<endl;
+	cout<<endl;*/
 	
 	
-	cout<<"Remaining human cards: "<<endl;
-	for(Card* card : human_cards){
-		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
-	}
+	
 
-	cout<<"Remaining computer cards: "<<endl;
+	/*cout<<"Remaining computer cards: "<<endl;
 	for(Card* card : computer_cards){
 		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
-	}
+	}*/
 	// For loop for round counter
 	for (round_number; round_number <=1; round_number++){
 		adjust_card_value(round_number,player_selected_card->value);
 		adjust_card_value(round_number,computer_selected_card->value);
+		sleep(2);
 		compare_cards(player_selected_card,computer_selected_card,player_score,computer_score,round_number);
 		cout<<"After round :"<< endl;
 		cout<<player_selected_card->value<<" "<< player_selected_card->suit<< " "<< player_selected_card->charge<<endl;
@@ -110,11 +110,17 @@ void play_game(vector <Card*>& flux_deck, int &round_number,vector <Card*>& used
 		cout<<"Scores: "<<endl;
 		cout<<"Human: "<<player_score<<endl;
 		cout<<"Computer: "<<computer_score<<endl;
-
+		sleep(2);
 		discard_cards(used_cards,human_cards,player_selected_card);
 		discard_cards(used_cards,computer_cards,computer_selected_card);
 
+		cout<<"Remaining human cards: "<<endl;
+		for(Card* card : human_cards){
+		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
+		}
+		sleep(3);
 		select_cards(player_selected_card,human_cards);
+		sleep(3);
 		computer_select_cards(round_number,computer_selected_card,computer_cards);
 		
 		
@@ -401,9 +407,11 @@ int charge_comparison(int round_number, Card* human_cards, Card* computer_cards)
 }
 void adjust_card_value(int round_number, char& card_value){
 	if (round_number% 2 == 0) {
+		cout<<"This an even-numbered round so the cards value will be increased "<<endl;
 		card_value++;
 		}
 	else{
+		cout<<"This an odd-numbered round so the cards value will be decreased "<<endl;
 		card_value--;
 	}
 }
@@ -412,14 +420,15 @@ void select_cards(Card* &player_selected_card,vector <Card*> &human_cards){
 	for(Card* card : human_cards){
 		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
 	}
+	sleep(2);
 	int player_choice;
 	cout << "Select a card: ";
 	cin >>player_choice;
 	cout << player_selected_card<<endl;
 	cout << human_cards[player_choice-1]<<endl;
 	player_selected_card = human_cards[player_choice-1];
-	cout << "You played the card: "<< player_selected_card->value <<" "<<player_selected_card->suit <<" "<<player_selected_card->charge <<endl;
-	cout<<"Continue: "<<endl;
+	cout << "You have selected the card: "<< player_selected_card->value <<" "<<player_selected_card->suit <<" "<<player_selected_card->charge <<endl;
+	sleep(2);
 
 }
 bool isEvenRound(int round_number){
@@ -451,25 +460,36 @@ void computer_select_cards(int round_number, Card* &computer_selected_card, vect
 	}
 	int randNum = rand() % possible_choices.size();
 	computer_selected_card = possible_choices[randNum];
-	cout<<"Computer chosen card: "<<endl;
+	cout<<"Computer chose the card: ";
 	cout<<computer_selected_card->value<<" "<<computer_selected_card->suit<<" "<<computer_selected_card->charge<<endl;
+	sleep(2);
 
 }
 void discard_cards(vector <Card*>& used_cards,vector <Card*> &player_hand, Card* &played_card){
-	cout<<"hello"<<endl;
 	for(int i = 0; i < player_hand.size();i++){
 		
 		if(player_hand[i] == played_card){
 			vector<Card*>::iterator it = player_hand.begin();
-			cout<<"The card: "<<player_hand[i]->value<<" "<<player_hand[i]->suit<<" "<<player_hand[i]->charge<<" , has been played"<<endl;
 			cout<<"The card: "<<played_card->value<<" "<<played_card->suit<<" "<<played_card->charge<<" , has been played"<<endl;
 			advance(it,i);
 			player_hand.erase(it);
 			used_cards.push_back(player_hand[i]);
 			played_card = nullptr;
+			cout<<"The card has been removed from the player's hand"<<endl;
 		}
 		
 	}
 
+
+}
+
+void triple_endl(){
+	cout<<endl;
+	cout<<endl;
+	cout<<endl;
+}
+void sleep(int value){
+
+	Sleep(value * 1000);
 
 }
