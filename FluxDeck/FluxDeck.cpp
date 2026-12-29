@@ -42,6 +42,7 @@ bool is_card_duplicate(Card* new_card, Card* old_card);
 void discard_cards(vector <Card*>& used_cards,vector <Card*> &player_hand, Card* &played_card);
 void triple_endl();
 void sleep(int value);
+bool safe_cards(int round_number,vector<Card*> &computer_cards);
 
 
 int main()
@@ -98,7 +99,7 @@ void play_game(vector <Card*>& flux_deck, int &round_number,vector <Card*>& used
 		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
 	}*/
 	// For loop for round counter
-	for (round_number; round_number <=1; round_number++){
+	for (round_number; round_number <=20; round_number++){
 		adjust_card_value(round_number,player_selected_card->value);
 		adjust_card_value(round_number,computer_selected_card->value);
 		sleep(2);
@@ -438,31 +439,60 @@ bool isEvenRound(int round_number){
 void computer_select_cards(int round_number, Card* &computer_selected_card, vector<Card*> &computer_cards) {
 	vector<Card*> possible_choices;
     cout<<"Possible computer choices: "<<endl;
-	if(isEvenRound(round_number)){
-		for(int i = 0; i < computer_cards.size();i++){
-		if (computer_cards[i]->value < 'E'){
-			possible_choices.push_back(computer_cards[i]);
-		};
+	if(safe_cards(round_number,computer_cards)){
+		if(isEvenRound(round_number)){
+			for(int i = 0; i < computer_cards.size();i++){
+				if (computer_cards[i]->value < 'E'){
+					possible_choices.push_back(computer_cards[i]);
+				};
 
+			}
 		}
+		else{
+			for(int i = 0; i < computer_cards.size();i++){
+				if (computer_cards[i]->value > 'A'){
+					possible_choices.push_back(computer_cards[i]);
+				};
+
+				}
+			}
+	
+		for(Card* card : possible_choices){
+			cout<<card->value<<" "<<card->suit<<" "<<card->charge<<endl;
+		}
+		int randNum = rand() % possible_choices.size();
+		computer_selected_card = possible_choices[randNum];
+		cout<<"Computer chose the card: ";
+		cout<<computer_selected_card->value<<" "<<computer_selected_card->suit<<" "<<computer_selected_card->charge<<endl;
+		sleep(2);
 	}
 	else{
-		for(int i = 0; i < computer_cards.size();i++){
-		if (computer_cards[i]->value > 'A'){
-			possible_choices.push_back(computer_cards[i]);
-		};
-
-		}
+		int randNum = rand() % computer_cards.size();
+		computer_selected_card = possible_choices[randNum];
+		cout<<"Computer chose the card: ";
+		cout<<computer_selected_card->value<<" "<<computer_selected_card->suit<<" "<<computer_selected_card->charge<<endl;
+		sleep(2);
 	}
 	
-	for(Card* card : possible_choices){
-		cout<<card->value<<" "<<card->suit<<" "<<card->charge<<endl;
+
+}
+
+bool safe_cards(int round_number,vector<Card*> &computer_cards){
+	if(isEvenRound(round_number)){
+		for(int i = 0; i < computer_cards.size();i++){
+			if(computer_cards[i]->value < 'E'){
+				return true;
+			}
+		}
 	}
-	int randNum = rand() % possible_choices.size();
-	computer_selected_card = possible_choices[randNum];
-	cout<<"Computer chose the card: ";
-	cout<<computer_selected_card->value<<" "<<computer_selected_card->suit<<" "<<computer_selected_card->charge<<endl;
-	sleep(2);
+	if(!isEvenRound(round_number)){
+		for(int i = 0; i < computer_cards.size();i++){
+			if(computer_cards[i]->value > 'A'){
+				return true;
+			}
+		}
+	}
+	return false;
 
 }
 void discard_cards(vector <Card*>& used_cards,vector <Card*> &player_hand, Card* &played_card){
