@@ -43,6 +43,7 @@ void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card
 void triple_endl();
 void sleep(int value);
 bool safe_cards(int round_number, vector<Card*>& computer_cards);
+void add_new_card(vector <Card*>& player_hand,vector<Card*> &flux_deck);
 
 
 int main()
@@ -121,7 +122,8 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		for (Card* card : human_cards) {
 			cout << card->value << " " << card->suit << " " << card->charge << endl;
 		}
-
+		add_new_card(human_cards,flux_deck);
+		add_new_card(computer_cards,flux_deck);
 
 
 	}
@@ -512,13 +514,19 @@ void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card
 			used_cards.push_back(player_hand[i]);
 			played_card = nullptr;
 			cout << "The card has been removed from the player's hand" << endl;
+			break;
 		}
 
 	}
 
 
 }
-
+void add_new_card(vector <Card*>& player_hand,vector<Card*> &flux_deck){
+	if(flux_deck.size() > 0){
+		player_hand.push_back(flux_deck[flux_deck.size()-1]);
+		flux_deck.erase(flux_deck.end()-1);
+	}
+}
 void triple_endl() {
 	cout << endl;
 	cout << endl;

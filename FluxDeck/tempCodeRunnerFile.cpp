@@ -1,1 +1,1 @@
-player_selected_card = &human_cards[player_choice-1];
+-
