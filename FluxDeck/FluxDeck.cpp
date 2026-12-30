@@ -85,10 +85,6 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 	human_player->hand = give_random_cards(flux_deck);
 	computer_player->hand = give_random_cards(flux_deck);
 
-	/*cout<<"Remaining computer cards: "<<endl;
-	for(Card* card : computer_cards){
-		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
-	}*/
 	// For loop for round counter
 
 	for (round_number; round_number <= 20; round_number++) {
@@ -149,7 +145,8 @@ int get_card_value(char the_card_value) {
 	}
 	return int_value;
 }
-
+///Creates main deck with 50 cards
+/// @param flux_deck - Main deck initially empty
 void create_deck(vector <Card*>& flux_deck) {
 	bool charge;
 	string suit;
@@ -163,26 +160,23 @@ void create_deck(vector <Card*>& flux_deck) {
 		bool unique_card = false;
 
 		//put a new card on the heap and assign it to a pointer
-
 		Card* new_card = new Card{ value, suit, charge };
 		if (flux_deck.size() < 1) {
 			flux_deck.push_back(new_card);
 		}
+		// Iterates through the flux deck
+		//Checks that the new card has a different planet,value and charge combo than the current card in the deck
+		//The loop breaks as soon it finds that the new card has an identical combination to a card already in the deck
 		for (Card* old_card : flux_deck) {
 
 			if (is_card_unique(new_card, old_card)) {
 				unique_card = true;
-
-
-
 			}
 			else {
-
 				unique_card = false;
 				break;
 
 			}
-
 		}
 		if (unique_card) {
 			flux_deck.push_back(new_card);
@@ -196,6 +190,11 @@ void create_deck(vector <Card*>& flux_deck) {
 		cout << flux_deck[i] << " " << flux_deck[i]->value << " " << flux_deck[i]->suit << " " << flux_deck[i]->charge << endl;
 	}*/
 }
+
+/// Checks that the new card has a unique combination of value, suit and charge before adding it to the deck
+/// @param new_card - New card created
+/// @param old_card - Old card that is already part of the deck
+/// @return - Return result of the comparison
 bool is_card_unique(Card* new_card, Card* old_card) {
 	return new_card->value != old_card->value || new_card->suit != old_card->suit || new_card->charge != old_card->charge;
 }
@@ -238,6 +237,10 @@ bool get_charge(int counter) {
 	}
 	return theCharge;
 }
+/// Randomly picks five cards from the main deck and assign them to the players
+/// The cards picked are removed from flux_deck vector
+/// @param flux_deck - Main deck
+/// @return - Returns a vector with 5 cards
 vector<Card*> give_random_cards(vector <Card*>& flux_deck) {
 	vector<Card*> deck;
 	for (int i = 0; i < 5; i++) {
@@ -297,7 +300,10 @@ void compare_cards(Player* human, Player* computer, int round_number) {
 	}
 
 }
-
+/// compares the values of the cards
+/// @param human_card - card selected by the human player
+/// @param computer_card - card selected by the human player  
+/// @return Result of the comparison: 0 player wins, 1 computer wins, 2 tie
 int value_comparison(Card* human_card, Card* computer_card) {
 	if (human_card->value <= 'A' && computer_card->value <= 'A') {
 		cout << "Draw: both cards have the value A" << endl;
@@ -378,7 +384,8 @@ int suit_comparison(Card* human_card, Card* computer_card, int round_number) {
 	}
 
 };
-
+//compares the charge of the cards 
+/// @return Result of the comparison: 0 player wins, 1 computer wins, 2 tie
 int charge_comparison(int round_number, Card* human_cards, Card* computer_cards) {
 
 	if (human_cards->charge == computer_cards->charge) {
@@ -408,6 +415,7 @@ int charge_comparison(int round_number, Card* human_cards, Card* computer_cards)
 		}
 	}
 }
+//Increase/decrease the card value every time the round starts
 void adjust_card_value(int round_number, Card* &card) {
 	if (round_number % 2 == 0) {
 		cout << "This an even-numbered round so the cards value will be increased " << endl;
@@ -418,15 +426,23 @@ void adjust_card_value(int round_number, Card* &card) {
 		card->value--;
 	}
 }
+
+//Lets the player select one of the five cards given
 void select_cards(Card*& player_selected_card, vector <Card*>& human_cards) {
-	cout << "Player's cards: " << endl;
+	cout << "Your cards: " << endl;
+	int i = 1;
 	for (Card* card : human_cards) {
-		cout << card->value << " " << card->suit << " " << card->charge << endl;
+		cout<<i<<": " << card->value << " " << card->suit << " " << card->charge << endl;
+		i++;
 	}
 	sleep(2);
 	int player_choice;
 	cout << "Select a card: ";
-	cin >> player_choice;
+	while (!(cin >> player_choice) || player_choice < 1 || player_choice > 5) { 
+ 	 	cout << "Invalid input. Insert a number between 1-5: ";
+  		cin.clear();
+ 		cin.ignore(10000, '\n');
+	}
 	cout << human_cards[player_choice - 1] << endl;
 	player_selected_card = human_cards[player_choice - 1];
 	cout << player_selected_card << endl;
@@ -434,14 +450,19 @@ void select_cards(Card*& player_selected_card, vector <Card*>& human_cards) {
 	sleep(2);
 
 }
+// Checks if the number of the round is even and returns the result
 bool isEvenRound(int round_number) {
 	return round_number % 2 == 0;
 }
-
+//selects the card for the computer player
 void computer_select_cards(int round_number, Card*& computer_selected_card, vector<Card*>& computer_cards) {
+	//Creates a vector that holds only cards that are safe to play during the round
 	vector<Card*> possible_choices;
 	cout << "Possible computer choices: " << endl;
+	
+	//checks if the computer has at least one safe card for the round
 	if (safe_cards(round_number, computer_cards)) {
+		//If the round is even cards with value D or E are considered unsafe
 		if (isEvenRound(round_number)) {
 			for (int i = 0; i < computer_cards.size(); i++) {
 				if (computer_cards[i]->value < 'D') {
@@ -452,6 +473,7 @@ void computer_select_cards(int round_number, Card*& computer_selected_card, vect
 		}
 		else {
 			for (int i = 0; i < computer_cards.size(); i++) {
+				//If the round is odd cards with value A or B are considered unsafe
 				if (computer_cards[i]->value > 'B') {
 					possible_choices.push_back(computer_cards[i]);
 				};
@@ -468,6 +490,7 @@ void computer_select_cards(int round_number, Card*& computer_selected_card, vect
 		cout << computer_selected_card->value << " " << computer_selected_card->suit << " " << computer_selected_card->charge << endl;
 		sleep(2);
 	}
+	//If the computer has no safe cards at hand, it will be forced to play unsafe cards during the round
 	else {
 		int randNum = rand() % computer_cards.size();
 		computer_selected_card = possible_choices[randNum];
@@ -479,6 +502,7 @@ void computer_select_cards(int round_number, Card*& computer_selected_card, vect
 
 }
 
+//This returns a true value if at least one safe card is found inside the computer's hand
 bool safe_cards(int round_number, vector<Card*>& computer_cards) {
 	if (isEvenRound(round_number)) {
 		for (int i = 0; i < computer_cards.size(); i++) {
@@ -497,6 +521,7 @@ bool safe_cards(int round_number, vector<Card*>& computer_cards) {
 	return false;
 
 }
+//Removes the cards played from the player's hand and then add them to a discarded pile
 void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card*& played_card) {
 	for (int i = 0; i < player_hand.size(); i++) {
 
@@ -515,12 +540,14 @@ void discard_cards(vector <Card*>& used_cards, vector <Card*>& player_hand, Card
 
 
 }
+//Gives a new card to both players
 void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck) {
 	if (flux_deck.size() > 0) {
 		player_hand.push_back(flux_deck[flux_deck.size() - 1]);
 		flux_deck.erase(flux_deck.end() - 1);
 	}
 }
+//Makes 3 new empty lines
 void triple_endl() {
 	cout << endl;
 	cout << endl;
