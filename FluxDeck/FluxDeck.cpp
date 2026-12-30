@@ -17,7 +17,12 @@ struct Card {
 	string suit;
 	bool charge;
 };
+struct Player {
+	int score;
+	vector <Card*> hand;
+	Card* selected_card;
 
+};
 
 bool get_charge(int counter);
 string get_suit();
@@ -73,6 +78,8 @@ int main()
 }
 
 void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& used_cards) {
+	Player* human_player;
+	Player* computer_player;
 	int player_score = 0;
 	int computer_score = 0;
 	vector<Card*> computer_cards = give_random_cards(flux_deck);
