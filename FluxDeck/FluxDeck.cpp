@@ -34,11 +34,11 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 int get_card_value(char card_value);
 int increase_round();
 vector<Card*> give_random_cards(vector <Card*>& flux_deck);
-int value_comparison(Card* human_cards, Card* computer_cards);
+int value_comparison(Card* human_card, Card* computer_card);
 int suit_comparison(Card* human_cards, Card* computer_cards, int round_number);
 int charge_comparison(int round_number, Card* human_cards, Card* computer_cards);
-void compare_cards(Card* human_cards, Card* computer_cards, int& player_score, int& computer_score, int round_number);
-void adjust_card_value(int round_number, char& card_value);
+void compare_cards(Player* human, Player* computer, int round_number);
+void adjust_card_value(int round_number,Card* &card);
 void select_cards(Card*& player_selected_card, vector <Card*>& human_cards);
 void computer_select_cards(int round_number, Card*& computer_selected_card, vector <Card*>& computer_cards);
 bool check_cards_to_play(Card* card);
@@ -78,24 +78,12 @@ int main()
 }
 
 void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& used_cards) {
-	Player* human_player;
-	Player* computer_player;
-	int player_score = 0;
-	int computer_score = 0;
-	vector<Card*> computer_cards = give_random_cards(flux_deck);
-	vector<Card*> human_cards = give_random_cards(flux_deck);
-	Card* player_selected_card;
-	Card* computer_selected_card;
-
-
-	/*cout<<"Computer's cards: "<<endl;
-	for(Card* card : computer_cards){
-		cout<<card->value<<" "<< card->suit<< " "<< card->charge<<endl ;
-	}
-	cout<<endl;*/
-
-
-
+	Player* human_player = new Player();
+	Player* computer_player = new Player();
+	human_player->score = 0;
+	computer_player->score = 0;
+	human_player->hand = give_random_cards(flux_deck);
+	computer_player->hand = give_random_cards(flux_deck);
 
 	/*cout<<"Remaining computer cards: "<<endl;
 	for(Card* card : computer_cards){
@@ -106,31 +94,31 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 	for (round_number; round_number <= 20; round_number++) {
 		cout << "Round " << round_number << endl;
 		sleep(3);
-		select_cards(player_selected_card, human_cards);
+		select_cards(human_player->selected_card,human_player->hand);
 		sleep(3);
-		computer_select_cards(round_number, computer_selected_card, computer_cards);
+		computer_select_cards(round_number, computer_player->selected_card, computer_player->hand);
 
-		adjust_card_value(round_number, player_selected_card->value);
-		adjust_card_value(round_number, computer_selected_card->value);
+		adjust_card_value(round_number, human_player->selected_card);
+		adjust_card_value(round_number, computer_player->selected_card);
 		sleep(2);
-		compare_cards(player_selected_card, computer_selected_card, player_score, computer_score, round_number);
-		cout << "After round :" << endl;
+		compare_cards(human_player, computer_player, round_number);
+		/*cout << "After round :" << endl;
 		cout << player_selected_card->value << " " << player_selected_card->suit << " " << player_selected_card->charge << endl;
 		cout << computer_selected_card->value << " " << computer_selected_card->suit << " " << computer_selected_card->charge << endl;
 		cout << endl;
 		cout << "Scores: " << endl;
 		cout << "Human: " << player_score << endl;
-		cout << "Computer: " << computer_score << endl;
+		cout << "Computer: " << computer_score << endl;*/
 		sleep(2);
-		discard_cards(used_cards, human_cards, player_selected_card);
-		discard_cards(used_cards, computer_cards, computer_selected_card);
+		discard_cards(used_cards, human_player->hand, human_player->selected_card);
+		discard_cards(used_cards, computer_player->hand, computer_player->selected_card);
 
-		cout << "Remaining human cards: " << endl;
+		/*cout << "Remaining human cards: " << endl;
 		for (Card* card : human_cards) {
 			cout << card->value << " " << card->suit << " " << card->charge << endl;
-		}
-		add_new_card(human_cards, flux_deck);
-		add_new_card(computer_cards, flux_deck);
+		}*/
+		add_new_card(human_player->hand, flux_deck);
+		add_new_card(computer_player->hand, flux_deck);
 
 
 	}
@@ -262,42 +250,42 @@ vector<Card*> give_random_cards(vector <Card*>& flux_deck) {
 }
 
 
-void compare_cards(Card* human_card, Card* computer_card, int& player_score, int& computer_score, int round_number) {
-	switch (value_comparison(human_card, computer_card)) {
+void compare_cards(Player* human, Player* computer, int round_number) {
+	switch (value_comparison(human->selected_card, computer->selected_card)) {
 	case 0:
 		cout << "Human scores!" << endl;
-		player_score++;
+		human->score++;
 		break;
 	case 1:
 		cout << "Computer scores!" << endl;
-		computer_score++;
+		computer->score++;
 		break;
 	case 2:
 		cout << "The suits will be compared" << endl;
-		switch (suit_comparison(human_card, computer_card, round_number)) {
+		switch (suit_comparison(human->selected_card, computer->selected_card, round_number)) {
 		case 0:
 			cout << "Human scores!" << endl;
-			player_score++;
+			human->score++;
 			break;
 		case 1:
 			cout << "Computer scores!" << endl;
-			computer_score++;
+			computer->score++;
 			break;
 		case 2:
 
-			switch (charge_comparison(round_number, human_card, computer_card)) {
+			switch (charge_comparison(round_number, human->selected_card, computer->selected_card)) {
 			case 0:
 				cout << "Human scores!" << endl;
-				player_score++;
+				human->score++;
 				break;
 			case 1:
 				cout << "Computer scores!" << endl;
-				computer_score++;
+				computer->score++;
 				break;
 			case 2:
 				cout << "Both players score!" << endl;
-				player_score++;
-				computer_score++;
+				human->score++;
+				computer->score++;
 				break;
 
 
@@ -310,28 +298,28 @@ void compare_cards(Card* human_card, Card* computer_card, int& player_score, int
 
 }
 
-int value_comparison(Card* human_cards, Card* computer_cards) {
-	if (human_cards->value <= 'A' && computer_cards->value <= 'A') {
+int value_comparison(Card* human_card, Card* computer_card) {
+	if (human_card->value <= 'A' && computer_card->value <= 'A') {
 		cout << "Draw: both cards have the value A" << endl;
 		return 2;
 	}
-	else if (human_cards->value >= 'E' && computer_cards->value >= 'E') {
+	else if (human_card->value >= 'E' && computer_card->value >= 'E') {
 		cout << "Draw: both cards have the value E" << endl;
 		return 2;
 	}
-	else if (computer_cards->value >= 'E') {
+	else if (computer_card->value >= 'E') {
 		cout << "Human wins" << endl;
 		return 0;
 	}
-	else if (human_cards->value >= 'E') {
+	else if (human_card->value >= 'E') {
 		cout << "Computer wins!" << endl;
 		return 1;
 	}
-	else if (computer_cards->value <= 'A') {
+	else if (computer_card->value <= 'A') {
 		cout << "Human wins!" << endl;
 		return 0;
 	}
-	else if (human_cards->value <= 'A') {
+	else if (human_card->value <= 'A') {
 		cout << "Computer wins!" << endl;
 		return 1;
 	}
@@ -360,27 +348,27 @@ int suit_comparison(Card* human_card, Card* computer_card, int round_number) {
 
 	if (computer_card->suit == suits[front_suit1]) {
 		cout << "Narrow loss" << endl;
-		adjust_card_value(round_number, computer_card->value);
+		adjust_card_value(round_number, computer_card);
 		return value_comparison(human_card, computer_card);
 
 	}
 	else if (computer_card->suit == suits[front_suit2]) {
 		cout << "Decisive loss" << endl;
-		adjust_card_value(round_number, computer_card->value);
-		adjust_card_value(round_number, computer_card->value);
+		adjust_card_value(round_number, computer_card);
+		adjust_card_value(round_number, computer_card);
 		return value_comparison(human_card, computer_card);
 
 	}
 	else if (computer_card->suit == suits[back_suit1]) {
 		cout << "Narrow win" << endl;
-		adjust_card_value(round_number, human_card->value);
+		adjust_card_value(round_number, human_card);
 		return value_comparison(human_card, computer_card);
 
 	}
 	else if (computer_card->suit == suits[back_suit2]) {
 		cout << "Decisive win" << endl;
-		adjust_card_value(round_number, human_card->value);
-		adjust_card_value(round_number, human_card->value);
+		adjust_card_value(round_number, human_card);
+		adjust_card_value(round_number, human_card);
 		return value_comparison(human_card, computer_card);
 	}
 	else {
@@ -420,14 +408,14 @@ int charge_comparison(int round_number, Card* human_cards, Card* computer_cards)
 		}
 	}
 }
-void adjust_card_value(int round_number, char& card_value) {
+void adjust_card_value(int round_number, Card* &card) {
 	if (round_number % 2 == 0) {
 		cout << "This an even-numbered round so the cards value will be increased " << endl;
-		card_value++;
+		card->value++;
 	}
 	else {
 		cout << "This an odd-numbered round so the cards value will be decreased " << endl;
-		card_value--;
+		card->value--;
 	}
 }
 void select_cards(Card*& player_selected_card, vector <Card*>& human_cards) {
