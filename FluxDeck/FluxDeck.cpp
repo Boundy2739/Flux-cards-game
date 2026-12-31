@@ -49,6 +49,7 @@ void triple_endl();
 void sleep(int value);
 bool safe_cards(int round_number, vector<Card*>& computer_cards);
 void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck);
+void output_card_values(Card* card);
 
 
 int main()
@@ -78,6 +79,8 @@ int main()
 }
 
 void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& used_cards) {
+	cout<<"Game starts"<<end;
+	sleep(1);
 	Player* human_player = new Player();
 	Player* computer_player = new Player();
 	human_player->score = 0;
@@ -89,7 +92,7 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 
 	for (round_number; round_number <= 20; round_number++) {
 		cout << "Round " << round_number << endl;
-		sleep(3);
+		sleep(2);
 		select_cards(human_player->selected_card,human_player->hand);
 		sleep(3);
 		computer_select_cards(round_number, computer_player->selected_card, computer_player->hand);
@@ -97,25 +100,41 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		adjust_card_value(round_number, human_player->selected_card);
 		adjust_card_value(round_number, computer_player->selected_card);
 		sleep(2);
+		cout<<"The new value of the card you played is now: ";
+		output_card_values(human_player->selected_card);
 		compare_cards(human_player, computer_player, round_number);
-		/*cout << "After round :" << endl;
-		cout << player_selected_card->value << " " << player_selected_card->suit << " " << player_selected_card->charge << endl;
-		cout << computer_selected_card->value << " " << computer_selected_card->suit << " " << computer_selected_card->charge << endl;
-		cout << endl;
-		cout << "Scores: " << endl;
-		cout << "Human: " << player_score << endl;
-		cout << "Computer: " << computer_score << endl;*/
+		sleep(1);
+		cout<<"The new value of the card the computer played is now: ";
+		output_card_values(human_player->selected_card);
+		
 		sleep(2);
 		discard_cards(used_cards, human_player->hand, human_player->selected_card);
 		discard_cards(used_cards, computer_player->hand, computer_player->selected_card);
 
-		/*cout << "Remaining human cards: " << endl;
-		for (Card* card : human_cards) {
-			cout << card->value << " " << card->suit << " " << card->charge << endl;
-		}*/
 		add_new_card(human_player->hand, flux_deck);
 		add_new_card(computer_player->hand, flux_deck);
+		cout<<"Both players have received a new card "<<endl;
 
+		if(human_player->score >= 10){
+			cout<<"Game over!"<<endl;
+			cout<<"You win!";
+			sleep(2);
+			cout<<"Final scores: ";
+			cout<<"Player: "<<human_player->score<<endl;
+			cout<<"Computer: "<<computer_player->score<<endl;
+			sleep(10);
+			break;
+		}
+		else if(computer_player->score >= 10){
+			cout<<"Game over!"<<endl;
+			cout<<"You lost!";
+			sleep(2);
+			cout<<"Final scores: ";
+			cout<<"Player: "<<human_player->score<<endl;
+			cout<<"Computer: "<<computer_player->score<<endl;
+			sleep(10);
+			break;
+		}
 
 	}
 
@@ -178,6 +197,7 @@ void create_deck(vector <Card*>& flux_deck) {
 
 			}
 		}
+		//The new card is added to the deck if it is unique
 		if (unique_card) {
 			flux_deck.push_back(new_card);
 		}
@@ -557,4 +577,8 @@ void sleep(int value) {
 
 	Sleep(value * 1000);
 
+}
+void output_card_values(Card* card){
+
+	cout<<card->value << " " << card->suit << " " << card->charge <<endl;
 }
