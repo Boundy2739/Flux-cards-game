@@ -79,7 +79,7 @@ int main()
 }
 
 void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& used_cards) {
-	cout<<"Game starts"<<end;
+	cout<<"Game starts"<<endl;
 	sleep(1);
 	Player* human_player = new Player();
 	Player* computer_player = new Player();
@@ -102,10 +102,11 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		sleep(2);
 		cout<<"The new value of the card you played is now: ";
 		output_card_values(human_player->selected_card);
-		compare_cards(human_player, computer_player, round_number);
 		sleep(1);
 		cout<<"The new value of the card the computer played is now: ";
-		output_card_values(human_player->selected_card);
+		output_card_values(computer_player->selected_card);
+		compare_cards(human_player, computer_player, round_number);
+		
 		
 		sleep(2);
 		discard_cards(used_cards, human_player->hand, human_player->selected_card);
@@ -114,6 +115,14 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		add_new_card(human_player->hand, flux_deck);
 		add_new_card(computer_player->hand, flux_deck);
 		cout<<"Both players have received a new card "<<endl;
+		cout<<"Scores after the round: "<<endl;
+		cout<<"You: "<<human_player->score<<endl;
+		cout<<"Computer: "<<computer_player->score<<endl;
+		cout<<"\n";
+		cout<<"\n";
+		cout<<"Cards left in the main deck: "<< flux_deck.size()<<endl;
+		cout<<"Cards discarded: "<<used_cards.size()<<endl;
+		triple_endl();
 
 		if(human_player->score >= 10){
 			cout<<"Game over!"<<endl;
@@ -566,12 +575,16 @@ void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck) {
 		player_hand.push_back(flux_deck[flux_deck.size() - 1]);
 		flux_deck.erase(flux_deck.end() - 1);
 	}
+	else{
+		cout<<"There are no cards left"<<end;
+		sleep(3);
+	}
 }
 //Makes 3 new empty lines
 void triple_endl() {
-	cout << endl;
-	cout << endl;
-	cout << endl;
+	cout <<"\n"<<;
+	cout <<"\n"<<;
+	cout <<"\n"<<;
 }
 void sleep(int value) {
 
