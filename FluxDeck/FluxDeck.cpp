@@ -241,7 +241,7 @@ void shuffle_cards(vector <Card*>& flux_deck) {
 
 //return the value for each card
 char get_value() {
-	char values[5] = { 'A', 'B', 'C', 'D', 'E' };
+	char values[5] = {'A','B','C','D','E'};
 	int randomNum = rand() % 5;
 	return values[randomNum];
 }
@@ -521,8 +521,11 @@ void computer_select_cards(int round_number, Card*& computer_selected_card, vect
 	}
 	//If the computer has no safe cards at hand, it will be forced to play unsafe cards during the round
 	else {
+		for (Card* card : computer_cards) {
+			cout << card->value << " " << card->suit << " " << card->charge << endl;
+		}
 		int randNum = rand() % computer_cards.size();
-		computer_selected_card = possible_choices[randNum];
+		computer_selected_card = computer_cards[randNum];
 		cout << "Computer chose the card: ";
 		cout << computer_selected_card->value << " " << computer_selected_card->suit << " " << computer_selected_card->charge << endl;
 		sleep(2);
@@ -535,14 +538,14 @@ void computer_select_cards(int round_number, Card*& computer_selected_card, vect
 bool safe_cards(int round_number, vector<Card*>& computer_cards) {
 	if (isEvenRound(round_number)) {
 		for (int i = 0; i < computer_cards.size(); i++) {
-			if (computer_cards[i]->value < 'E') {
+			if (computer_cards[i]->value < 'D') {
 				return true;
 			}
 		}
 	}
 	if (!isEvenRound(round_number)) {
 		for (int i = 0; i < computer_cards.size(); i++) {
-			if (computer_cards[i]->value > 'A') {
+			if (computer_cards[i]->value > 'B') {
 				return true;
 			}
 		}
@@ -576,15 +579,15 @@ void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck) {
 		flux_deck.erase(flux_deck.end() - 1);
 	}
 	else{
-		cout<<"There are no cards left"<<end;
+		cout<<"There are no cards left"<<endl;
 		sleep(3);
 	}
 }
 //Makes 3 new empty lines
 void triple_endl() {
-	cout <<"\n"<<;
-	cout <<"\n"<<;
-	cout <<"\n"<<;
+	cout <<"\n";
+	cout <<"\n";
+	cout <<"\n";
 }
 void sleep(int value) {
 
