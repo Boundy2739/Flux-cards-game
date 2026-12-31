@@ -180,7 +180,9 @@ void create_deck(vector <Card*>& flux_deck) {
 	string suit;
 	char value;
 
-	for (int i = 0; i < 50; i++) {
+	const int max_attempts = 5000;
+
+	for (int i = 0; i < max_attempts && flux_deck.size() < 50; i++) {
 
 		value = get_value();
 		suit = get_suit();
