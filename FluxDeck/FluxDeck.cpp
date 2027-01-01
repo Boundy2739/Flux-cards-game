@@ -11,24 +11,34 @@
 
 
 using namespace std;
-
 struct Card {
 	char value;
 	string suit;
 	bool charge;
+	
+	
+	
+
 };
 struct Player {
 	int score;
 	vector <Card*> hand;
 	Card* selected_card;
 
+	void output_selected_card(){
+
+	cout<<selected_card->value << " " <<selected_card->suit << " " <<selected_card->charge <<endl;
+	}
+
 };
+
+
 
 bool get_charge(int counter);
 string get_suit();
 char get_value();
 void create_deck(vector <Card*>& flux_deck);
-void shuffle_cards(vector <Card*>& flux_deck);
+void shuffle_cards(vector <Card*>& flux_deck, vector <Card*>& used_cards);
 void test_shuffle(vector <Card*>& flux_deck); //this function is only for demo purposes
 void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& used_cards);
 int get_card_value(char card_value);
@@ -50,6 +60,7 @@ void sleep(int value);
 bool safe_cards(int round_number, vector<Card*>& computer_cards);
 void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck);
 void output_card_values(Card* card);
+bool all_cards_played(vector<Card*>& flux_deck,Player* human, Player* computer);
 
 
 int main()
@@ -90,7 +101,7 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 
 	// For loop for round counter
 
-	for (round_number; round_number <= 20; round_number++) {
+	for (round_number; round_number <= 40; round_number++) {
 		cout << "Round " << round_number << endl;
 		sleep(2);
 		select_cards(human_player->selected_card,human_player->hand);
@@ -101,10 +112,10 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		adjust_card_value(round_number, computer_player->selected_card);
 		sleep(2);
 		cout<<"The new value of the card you played is now: ";
-		output_card_values(human_player->selected_card);
+		human_player->output_selected_card();
 		sleep(1);
 		cout<<"The new value of the card the computer played is now: ";
-		output_card_values(computer_player->selected_card);
+		computer_player->output_selected_card();
 		compare_cards(human_player, computer_player, round_number);
 		
 		
@@ -123,8 +134,46 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 		cout<<"Cards left in the main deck: "<< flux_deck.size()<<endl;
 		cout<<"Cards discarded: "<<used_cards.size()<<endl;
 		triple_endl();
-
-		if(human_player->score >= 10){
+		while(all_cards_played(flux_deck,human_player,computer_player)){
+			char choice;
+			cout<<"There no cards left in the main pile"<<endl;
+			cout<<"And both players run out of cards to play"<<endl;
+			sleep(2);
+			cout<<"You can end the game or continue"<<endl;
+			cout<<"the discarded cards will be shuffled and moved to the main pile if you want to keep playing"<<endl;
+			cout<<"Do you want to continue playing? Y/N: ";
+			cin>>choice;
+			if (toupper(choice) == 'Y'){
+				cout<<"The game continues"<<endl;
+				sleep(2);
+				cout<<"Shuffling cards"<<endl;
+				sleep(3);
+				shuffle_cards(flux_deck,used_cards);
+				sleep(2);
+				cout<<"Cards shuffled"<<endl;
+				sleep(1);
+				cout<<"Giving cards to player"<<endl;	
+				human_player->hand = give_random_cards(flux_deck);
+				sleep(1);
+				cout<<"Giving cards to computer"<<endl;
+				computer_player->hand = give_random_cards(flux_deck);
+				sleep(1);
+			}
+			else if (toupper(choice) == 'N'){
+				cout<<"Game over";
+				sleep(2);
+				cout<<"Final scores: ";
+				sleep(2);
+				cout<<"Player: "<<human_player->score<<endl;
+				cout<<"Computer: "<<computer_player->score<<endl;
+				sleep(4);
+				break;
+			}
+			else{
+				cout<<"Insert Y or N"<<endl;
+			}
+		}
+		if(human_player->score >= 20){
 			cout<<"Game over!"<<endl;
 			cout<<"You win!";
 			sleep(2);
@@ -134,7 +183,7 @@ void play_game(vector <Card*>& flux_deck, int& round_number, vector <Card*>& use
 			sleep(10);
 			break;
 		}
-		else if(computer_player->score >= 10){
+		else if(computer_player->score >= 20){
 			cout<<"Game over!"<<endl;
 			cout<<"You lost!";
 			sleep(2);
@@ -182,18 +231,16 @@ void create_deck(vector <Card*>& flux_deck) {
 
 	const int max_attempts = 5000;
 
-	for (int i = 0; i < max_attempts && flux_deck.size() < 50; i++) {
+	for (int i = 0; i < max_attempts && flux_deck.size() < 10; i++) {
 
 		value = get_value();
 		suit = get_suit();
 		charge = get_charge(i);
-		bool unique_card = false;
+		bool unique_card = true;
 
 		//put a new card on the heap and assign it to a pointer
 		Card* new_card = new Card{ value, suit, charge };
-		if (flux_deck.size() < 1) {
-			flux_deck.push_back(new_card);
-		}
+		
 		// Iterates through the flux deck
 		//Checks that the new card has a different planet,value and charge combo than the current card in the deck
 		//The loop breaks as soon it finds that the new card has an identical combination to a card already in the deck
@@ -204,18 +251,15 @@ void create_deck(vector <Card*>& flux_deck) {
 			}
 			else {
 				unique_card = false;
+				delete new_card;
 				break;
-
 			}
 		}
+		
 		//The new card is added to the deck if it is unique
 		if (unique_card) {
 			flux_deck.push_back(new_card);
 		}
-
-
-
-
 	}
 	/*for (int i = 0; i < flux_deck.size(); i++) {
 		cout << flux_deck[i] << " " << flux_deck[i]->value << " " << flux_deck[i]->suit << " " << flux_deck[i]->charge << endl;
@@ -237,7 +281,9 @@ void test_shuffle(vector <Card*>& flux_deck) {
 }
 
 //we send in a vector of points - no need to return a value
-void shuffle_cards(vector <Card*>& flux_deck) {
+void shuffle_cards(vector <Card*>& flux_deck, vector <Card*>& used_cards) {
+	flux_deck = used_cards;
+	used_cards.clear();
 	random_shuffle(flux_deck.begin(), flux_deck.end());
 }
 
@@ -581,7 +627,7 @@ void add_new_card(vector <Card*>& player_hand, vector<Card*>& flux_deck) {
 		flux_deck.erase(flux_deck.end() - 1);
 	}
 	else{
-		cout<<"There are no cards left"<<endl;
+		cout<<"There are no cards left in the main pile"<<endl;
 		sleep(3);
 	}
 }
@@ -599,4 +645,7 @@ void sleep(int value) {
 void output_card_values(Card* card){
 
 	cout<<card->value << " " << card->suit << " " << card->charge <<endl;
+}
+bool all_cards_played(vector<Card*>& flux_deck,Player* human, Player* computer){
+return flux_deck.size() == 0 && human->hand.size() == 0 && computer->hand.size() == 0;
 }
